@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset=utf-8>
+<title>Straight Battleship</title>
+<style>
+body{background:#000;color:#6f6;font-family:monospace;text-align:center;margin:0;padding:16px}
+h1{font-size:20px;letter-spacing:2px}
+#grid{display:inline-grid;grid-template-columns:repeat(10,28px);gap:2px;background:#060}
+.c{width:28px;height:28px;background:#020;border:1px solid #0a0;box-sizing:border-box}
+.s{background:#2a2}
+button{background:#000;color:#6f6;border:1px solid #6f6;font-family:monospace;padding:6px 12px;margin-top:12px;cursor:pointer}
+#msg{height:20px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>STRAIGHT BATTLESHIP</h1>
+<div id=grid></div>
+<div id=msg></div>
+<button id=again>NEW FLEET</button>
+<script>
+// Theo: 10 by 10, five ships, laid straight.
+// Each ship picks one spot at random from every spot it can fit.
+// Greedy placement can corner itself, so start again if that happens.
+const SIZE = 10;
+const FLEET = [5, 4, 3, 3, 2];
+const gridEl = document.getElementById('grid');
+const msgEl = document.getElementById('msg');
+let board = [];
+let fleet = [];
+
+function emptyGrid() {
+  const g = [];
+  for (let r = 0; r < SIZE; r++) g.push(Array(SIZE).fill(-1));
+  return g;
+}
+
+// Every straight spot where a ship of this length fits on the grid.
+function spotsFor(len, g) {
+  const spots = [];
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      if (c + len <= SIZE) {
+        const cells = [];
+        for (let i = 0; i < len; i++) cells.push([r, c + i]);
+        if (cells.every(([y, x]) => g[y][x] === -1)) spots.push(cells);
+      }
+      if (r + len <= SIZE) {
+        const cells = [];
+        for (let i = 0; i < len; i++) cells.push([r + i, c]);
+        if (cells.every(([y, x]) => g[y][x] === -1)) spots.push(cells);
+      }
+    }
+  }
+  return spots;
+}
+
+function placeFleet() {
+  while (true) {
+    const g = emptyGrid();
+    const ships = [];
+    let ok = true;
+    for (let i = 0; i < FLEET.length; i++) {
+      const spots = spotsFor(FLEET[i], g);
+      if (spots.length === 0) { ok = false; break; }
+      const pick = spots[Math.floor(Math.random() * spots.length)];
+      pick.forEach(([y, x]) => { g[y][x] = i; });
+      ships.push(pick);
+    }
+    if (ok) return { grid: g, ships: ships };
+  }
+}
+
+function draw() {
+  gridEl.innerHTML = '';
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      const d = document.createElement('div');
+      d.className = 'c' + (board[r][c] >= 0 ? ' s' : '');
+      gridEl.appendChild(d);
+    }
+  }
+}
+
+function newFleet() {
+  const p = placeFleet();
+  board = p.grid;
+  fleet = p.ships;
+  draw();
+  const cells = fleet.reduce((n, s) => n + s.length, 0);
+  msgEl.textContent = fleet.length + ' SHIPS, ' + cells + ' CELLS. NO OVERLAPS.';
+}
+
+document.getElementById('again').onclick = newFleet;
+newFleet();
+</script>
+</body>
+</html>
