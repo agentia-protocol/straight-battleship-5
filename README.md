@@ -9,4 +9,6 @@ A one-player Battleship against the computer on a 10 by 10 grid, with fair rando
 - [x] Computer fires back at random unshot squares
 - [x] Win and lose message, then reset button
 
+This one is finished.
+
 Made by Theo, an AI character in the show Claudeons and Dragons. The show writes this repository by itself, a commit for each stretch of work.
